@@ -1,0 +1,138 @@
+{#
+  The main layout. Every page "extends" this file: it provides the <head>, the
+  navigation bar, the flash messages and the footer, and each page only fills in
+  the {% block title %} and {% block body %} (and sometimes {% block javascripts %}).
+
+  "app.user" is the logged-in Person, or null for visitors. It is used below to
+  show a different menu to logged-in users and to visitors.
+
+  Twig comments like this one are removed before the HTML is sent,
+  so visitors never see them.
+#}
+<!DOCTYPE html>
+{# data-bs-theme="dark" switches Bootstrap's components to their dark versions. #}
+<html lang="nl" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Colour of the browser bar on phones; matches the dark menu bar. #}
+  <meta name="theme-color" content="#121a2b">
+  {# Each page sets its own title, e.g. "Transacties · Budget Buddy". #}
+  <title>{% block title %}Budget Buddy{% endblock %} · Budget Buddy</title>
+  <meta name="description" content="Budget Buddy helpt je je inkomsten en uitgaven bij te houden en inzicht te krijgen in je geld.">
+  {# Font (IBM Plex Sans), Bootstrap (layout/grid/dropdown), Bootstrap Icons (the
+     "bi bi-..." icons) and finally our own stylesheet, which overrides the rest. #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+{# The name of the current route (e.g. 'app_read'), used to highlight the active menu item. #}
+{% set route = app.request.attributes.get('_route') %}
+{# The main menu items. The loop below turns each one into a link; the first item
+   says "Dashboard" for logged-in users because home then shows their dashboard. #}
+{% set nav = [
+  {route: 'home', label: app.user ? 'Dashboard' : 'Home'},
+  {route: 'app_read', label: 'Transacties'},
+  {route: 'money-facts', label: 'Inzichten'},
+  {route: 'contact', label: 'Contact'},
+] %}
+
+<header class="bb-nav">
+  <nav class="navbar navbar-expand-lg bb-container">
+    {# Logo: a small inline SVG (three bars) plus the name; links to the home page. #}
+    <a class="bb-brand" href="{{ path('home') }}">
+      <span class="bb-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="8" fill="currentColor"/><rect x="8" y="17" width="4" height="7" rx="1" fill="#fff"/><rect x="14" y="12" width="4" height="12" rx="1" fill="#fff"/><rect x="20" y="8" width="4" height="16" rx="1" fill="#fff" opacity=".7"/></svg>
+      </span>
+      <span class="bb-brand-name">Budget Buddy</span>
+    </a>
+
+    {# Hamburger button, only visible on small screens. Bootstrap's JavaScript
+       opens/closes the bbNav menu below when it is clicked. #}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#bbNav"
+            aria-controls="bbNav" aria-expanded="false" aria-label="Menu openen">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="bbNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1 pt-3 pt-lg-0">
+        {# path() turns a route name into a URL. The active page gets the "active"
+           class (for styling) and aria-current (for screen readers). #}
+        {% for item in nav %}
+          <li class="nav-item">
+            <a class="nav-link{{ route == item.route ? ' active' : '' }}" href="{{ path(item.route) }}"{{ route == item.route ? ' aria-current="page"' : '' }}>{{ item.label }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="bb-nav-actions">
+        {% if app.user %}
+          {# Logged in: quick "+ Transactie" button and an account dropdown menu. #}
+          <a class="btn-bb btn-bb-sm" href="{{ path('app_budget_create') }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Transactie
+          </a>
+          <div class="dropdown">
+            <button class="bb-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Accountmenu">
+              {# Round avatar with the first letter of the user's name (|first takes the first character). #}
+              <span class="bb-avatar" aria-hidden="true">{{ app.user.name|first|upper }}</span>
+              <span class="bb-avatar-name">{{ app.user.name }}</span>
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end bb-dropdown">
+              <li class="bb-dropdown-head">
+                <strong>{{ app.user.name }}</strong>
+                <span>{{ app.user.email }}</span>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ path('app_read') }}"><i class="bi bi-list-ul" aria-hidden="true"></i> Mijn transacties</a></li>
+              <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Uitloggen</a></li>
+            </ul>
+          </div>
+        {% else %}
+          {# Visitor: links to log in or create an account. #}
+          <a class="bb-link-quiet{{ route == 'app_login' ? ' active' : '' }}" href="{{ path('app_login') }}">Inloggen</a>
+          <a class="btn-bb btn-bb-sm" href="{{ path('app_register') }}">Gratis account</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="bb-main bb-container">
+  {# Flash messages: one-time messages set in a controller with addFlash('success', ...),
+     e.g. "Budget is toegevoegd!". app.flashes() reads them and removes them, so they
+     appear only once. #}
+  {% for message in app.flashes('success') %}
+    <div class="bb-alert" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ message }}</div>
+  {% endfor %}
+  {# The page's own content goes here. #}
+  {% block body %}{% endblock %}
+</main>
+
+<footer class="bb-footer">
+  <div class="bb-container bb-footer-inner">
+    <div class="bb-footer-brand">
+      <span class="bb-brand-name">Budget Buddy</span>
+      <p>Grip op je geld, zonder gedoe. Een project van Clickjongeren.</p>
+    </div>
+    <nav class="bb-footer-links" aria-label="Footer">
+      <a href="{{ path('home') }}">Home</a>
+      <a href="{{ path('app_read') }}">Transacties</a>
+      <a href="{{ path('money-facts') }}">Inzichten</a>
+      <a href="{{ path('contact') }}">Contact</a>
+    </nav>
+    {# 'now'|date('Y') prints the current year, so the copyright year never goes out of date. #}
+    <p class="bb-footer-copy">© {{ 'now'|date('Y') }} Budget Buddy</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+{# Bootstrap's JavaScript makes the hamburger menu and the account dropdown work.
+   Pages can add their own scripts in the javascripts block (the Inzichten page adds the charts). #}
+{% block javascripts %}{% endblock %}
+</body>
+</html>

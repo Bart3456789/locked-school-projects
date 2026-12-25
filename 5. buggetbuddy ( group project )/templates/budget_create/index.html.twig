@@ -1,0 +1,104 @@
+{#
+  "Transactie toevoegen" page (BudgetController::add()).
+  Left: the form (fields defined in src/Form/BudgetType.php). Right: a live preview.
+  Variable: form = the Symfony form.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Transactie toevoegen{% endblock %}
+
+{% block body %}
+{# Render the form fields with Bootstrap 5 HTML/classes. #}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+<div class="bb-page-head">
+  <div>
+    <p class="bb-eyebrow">Nieuw</p>
+    <h1>Transactie toevoegen</h1>
+    <p>Vul het bedrag in, controleer het voorbeeld en sla het op.</p>
+  </div>
+</div>
+
+<div class="bb-form-split">
+  <section class="bb-card">
+    {# form_start() prints the <form> tag including the hidden CSRF security field. #}
+    {{ form_start(form) }}
+      {# The type field (income/expense) is drawn by hand as a two-button toggle:
+         each choice becomes a hidden radio button (class btn-check) followed by a
+         label styled as a button. Clicking a label selects its radio button. #}
+      <fieldset class="mb-4">
+        <legend class="form-label">Soort</legend>
+        <div class="bb-segment">
+          {% for choice in form.type %}
+            {{ form_widget(choice, {attr: {class: 'btn-check'}, label_attr: {class: 'bb-segment-btn'}}) }}
+          {% endfor %}
+        </div>
+        {{ form_errors(form.type) }}
+      </fieldset>
+      {# form_row() prints label + field + error message. inputmode="decimal" shows a
+         number keyboard on phones. #}
+      {{ form_row(form.amt, {attr: {placeholder: '0,00', inputmode: 'decimal'}}) }}
+      {{ form_row(form.description, {attr: {placeholder: 'Bijvoorbeeld: Boodschappen'}}) }}
+      {{ form_widget(form.save, {label: 'Opslaan', attr: {class: 'btn-bb w-100'}}) }}
+    {{ form_end(form) }}
+  </section>
+
+  {# Preview of how the transaction will look in the list. The JavaScript below
+     fills it in while the user types; nothing here is sent to the server. #}
+  <aside class="bb-card bb-card-muted">
+    <h2>Voorbeeld</h2>
+    <p class="bb-mute">Zo komt je transactie in je overzicht te staan.</p>
+    <div class="bb-preview-tx">
+      <span class="bb-tx-icon" id="previewIcon" aria-hidden="true"><i class="bi"></i></span>
+      <span class="bb-preview-tx-text">
+        <strong id="previewDescription">Omschrijving</strong>
+        <span id="previewType"></span>
+      </span>
+      <strong class="bb-num" id="previewAmount">€ 0,00</strong>
+    </div>
+    <dl class="bb-meta">
+      <dt>Account</dt>
+      <dd>{{ app.user.name }} · {{ app.user.email }}</dd>
+    </dl>
+  </aside>
+</div>
+
+<script>
+// Live preview: copies what the user types into the preview card on the right.
+// The function is wrapped in (function () { ... })() so its variables don't clash
+// with other scripts on the page.
+(function () {
+    // Find the form fields. Twig fills in their real id/name, e.g. "budget_amt".
+    const amount = document.getElementById('{{ form.amt.vars.id }}');
+    const description = document.getElementById('{{ form.description.vars.id }}');
+    const types = document.querySelectorAll('input[name="{{ form.type.vars.full_name }}"]');
+    // Formats numbers the Dutch way with 2 decimals: 1234.5 -> "1.234,50".
+    const euro = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Reads the current values and updates the preview (text, sign, colour and icon).
+    function update() {
+        // Which toggle button is selected: income or expense?
+        const checked = document.querySelector('input[name="{{ form.type.vars.full_name }}"]:checked');
+        const income = checked && checked.value === 'income';
+        // The user may type "1.234,50" (Dutch). Remove the thousands dots, turn the
+        // decimal comma into a dot, then convert to a number (empty/invalid -> 0).
+        const value = parseFloat((amount.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
+
+        document.getElementById('previewDescription').innerText = description.value || 'Omschrijving';
+        document.getElementById('previewType').innerText = income ? 'Inkomsten' : 'Uitgaven';
+        const amountEl = document.getElementById('previewAmount');
+        amountEl.innerText = (income ? '+ ' : '− ') + '€ ' + euro.format(value);
+        amountEl.classList.toggle('bb-income', income);
+        const icon = document.getElementById('previewIcon');
+        icon.className = 'bb-tx-icon ' + (income ? 'is-income' : 'is-expense');
+        icon.firstElementChild.className = 'bi ' + (income ? 'bi-arrow-down-left' : 'bi-arrow-up-right');
+    }
+
+    // Run update() on every keystroke and on every toggle click, and once at the start.
+    amount.addEventListener('input', update);
+    description.addEventListener('input', update);
+    types.forEach(t => t.addEventListener('change', update));
+    update();
+})();
+</script>
+{% endblock %}

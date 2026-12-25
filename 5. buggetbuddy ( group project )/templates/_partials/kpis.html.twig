@@ -1,0 +1,41 @@
+{#
+  The four stat cards (Saldo, Inkomsten, Uitgaven, Spaarquote).
+  Reused on the dashboard, the Transacties page and the Inzichten page with:
+      {% include '_partials/kpis.html.twig' with {totals: totals} %}
+  Expects: totals = {income: number, expense: number}, from TransactionRepository::getTotalsForUser().
+#}
+
+{# Balance = income minus expenses. #}
+{% set balance = totals.income - totals.expense %}
+{# Savings rate = how many percent of the income is left over.
+   Without any income you can't divide by it, so it becomes null and we show "–". #}
+{% set savingsRate = totals.income > 0 ? (balance / totals.income * 100) : null %}
+
+<div class="bb-kpis">
+  <div class="bb-kpi">
+    <span class="bb-kpi-label"><i class="bi bi-wallet2" aria-hidden="true"></i> Saldo</span>
+    {# number_format(2, ',', '.') shows amounts the Dutch way: 1.249,50. A negative balance turns red. #}
+    <span class="bb-kpi-value{{ balance < 0 ? ' bb-expense' : '' }}">€ {{ balance|number_format(2, ',', '.') }}</span>
+    <span class="bb-kpi-sub">Inkomsten min uitgaven</span>
+  </div>
+  <div class="bb-kpi">
+    <span class="bb-kpi-label"><i class="bi bi-arrow-down-left-circle bb-income" aria-hidden="true"></i> Inkomsten</span>
+    <span class="bb-kpi-value">€ {{ totals.income|number_format(2, ',', '.') }}</span>
+    <span class="bb-kpi-sub">Totaal ontvangen</span>
+  </div>
+  <div class="bb-kpi">
+    <span class="bb-kpi-label"><i class="bi bi-arrow-up-right-circle bb-expense" aria-hidden="true"></i> Uitgaven</span>
+    <span class="bb-kpi-value">€ {{ totals.expense|number_format(2, ',', '.') }}</span>
+    <span class="bb-kpi-sub">Totaal uitgegeven</span>
+  </div>
+  <div class="bb-kpi">
+    <span class="bb-kpi-label"><i class="bi bi-piggy-bank" aria-hidden="true"></i> Spaarquote</span>
+    {% if savingsRate is null %}
+      <span class="bb-kpi-value bb-mute">–</span>
+      <span class="bb-kpi-sub">Nog geen inkomsten</span>
+    {% else %}
+      <span class="bb-kpi-value{{ savingsRate < 0 ? ' bb-expense' : '' }}">{{ savingsRate|number_format(0, ',', '.') }}%</span>
+      <span class="bb-kpi-sub">Deel van je inkomen over</span>
+    {% endif %}
+  </div>
+</div>

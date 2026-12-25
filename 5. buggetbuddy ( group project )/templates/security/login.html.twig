@@ -1,0 +1,55 @@
+{#
+  Login page (SecurityController::login()).
+  This is a plain HTML form; Symfony's form_login (configured in security.yaml) checks it.
+  The field names _username, _password, _remember_me and _csrf_token are the names
+  Symfony expects, so they must not be renamed.
+  Variables: error (last failed login, or null) and last_username (the email typed last time).
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Inloggen{% endblock %}
+
+{% block body %}
+<div class="bb-auth">
+  <div class="bb-auth-head">
+    <h1>Welkom terug</h1>
+    <p>Log in om verder te gaan met je budget.</p>
+  </div>
+
+  <div class="bb-card">
+    {# After a failed login: show why, e.g. "Ongeldige inloggegevens." (translated by |trans). #}
+    {% if error %}
+      <div class="bb-alert bb-alert-error" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        {{ error.messageKey|trans(error.messageData, 'security') }}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{{ path('app_login') }}">
+      <div class="mb-3">
+        <label for="username" class="form-label">E-mailadres</label>
+        <input type="email" value="{{ last_username }}" name="_username" id="username"
+               class="form-control" autocomplete="email" placeholder="naam@voorbeeld.nl" required autofocus>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Wachtwoord</label>
+        <input type="password" name="_password" id="password"
+               class="form-control" autocomplete="current-password" required>
+      </div>
+
+      <div class="form-check mb-4">
+        <input type="checkbox" name="_remember_me" id="remember_me" class="form-check-input">
+        <label for="remember_me" class="form-check-label">Ingelogd blijven</label>
+      </div>
+
+      {# Secret one-time token that proves the form came from our own site (CSRF protection). #}
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+      <button type="submit" class="btn-bb w-100">Inloggen</button>
+    </form>
+  </div>
+
+  <p class="bb-auth-switch">Nog geen account? <a href="{{ path('app_register') }}">Maak gratis een account aan</a></p>
+</div>
+{% endblock %}

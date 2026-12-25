@@ -1,0 +1,61 @@
+{#
+  Contact page (PageController::contact()): contact details and a map.
+  The tel: and mailto: links open the phone app / email app when clicked.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block body %}
+<div class="bb-page-head">
+  <div>
+    <p class="bb-eyebrow">Contact</p>
+    <h1>Neem contact met ons op</h1>
+    <p>Vragen over Budget Buddy? We helpen je graag verder.</p>
+  </div>
+</div>
+
+<div class="bb-contact">
+  <section class="bb-card">
+    <h2>Contactgegevens</h2>
+    <ul class="bb-contact-list">
+      <li>
+        <span class="bb-feature-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+        <span><span class="bb-contact-label">Telefoon</span><a href="tel:0636042069">06 3604 2069</a></span>
+      </li>
+      <li>
+        <span class="bb-feature-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+        <span><span class="bb-contact-label">E-mail</span><a href="mailto:Click.jongeren@hotmail.com">Click.jongeren@hotmail.com</a></span>
+      </li>
+      <li>
+        <span class="bb-feature-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+        <span><span class="bb-contact-label">Adres</span>Heelsumstraat 159<br>2573 RJ Den Haag</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="bb-card">
+    <h2>Locatie Clickjongeren</h2>
+    <button type="button" class="bb-map-btn" id="openMap" aria-label="Kaart vergroten">
+      <img src="{{ asset('kaart-Clickjongeren.png') }}" alt="Kaart met de hoofdlocatie van Clickjongeren">
+    </button>
+    <p class="bb-hint"><i class="bi bi-zoom-in" aria-hidden="true"></i> Klik op de kaart om hem te vergroten.</p>
+  </section>
+</div>
+
+{# A <dialog> is a pop-up that is hidden until opened with showModal().
+   It shows the same map image, but big. #}
+<dialog id="mapDialog" class="bb-lightbox" aria-label="Vergrote kaart">
+  <img src="{{ asset('kaart-Clickjongeren.png') }}" alt="Vergrote kaart Clickjongeren">
+</dialog>
+
+<script>
+  // Clicking the small map opens the big version in the dialog.
+  document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.getElementById('mapDialog');
+    document.getElementById('openMap').addEventListener('click', () => dialog.showModal());
+    // Klik op de kaart of de achtergrond sluit de vergroting
+    dialog.addEventListener('click', () => dialog.close());
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{#
+  Home page (PageController::home()). Shows one of two versions:
+   - logged in  -> a dashboard with the user's own numbers;
+   - visitor    -> a landing page that explains what Budget Buddy does.
+  Variables: tips (4 random tips), totals and recent (only filled when logged in).
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ app.user ? 'Dashboard' : 'Grip op je geld' }}{% endblock %}
+
+{% block body %}
+{% if app.user %}
+  {# ---------- Dashboard for logged-in users ---------- #}
+  <div class="bb-page-head">
+    <div>
+      <p class="bb-eyebrow">Dashboard</p>
+      <h1>Welkom terug, {{ app.user.name }}</h1>
+      <p>Hier zie je in één oogopslag hoe je ervoor staat.</p>
+    </div>
+    <div class="bb-page-actions">
+      <a class="btn-bb-ghost" href="{{ path('money-facts') }}"><i class="bi bi-pie-chart" aria-hidden="true"></i> Inzichten</a>
+      <a class="btn-bb" href="{{ path('app_budget_create') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Transactie toevoegen</a>
+    </div>
+  </div>
+
+  {# The four stat cards (see templates/_partials/kpis.html.twig). #}
+  {% include '_partials/kpis.html.twig' with {totals: totals} %}
+
+  {# Two columns: recent transactions (left) and tips (right). On small screens they stack. #}
+  <div class="bb-dash-grid">
+    <section class="bb-card">
+      <div class="bb-card-head">
+        <h2>Recente transacties</h2>
+        {% if recent is not empty %}<a href="{{ path('app_read') }}">Alles bekijken <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+      </div>
+      {# New users have no transactions yet: show a friendly message with a button instead of an empty table. #}
+      {% if recent is empty %}
+        <div class="bb-empty">
+          <i class="bi bi-receipt" aria-hidden="true"></i>
+          <p>Je hebt nog geen transacties. Voeg je eerste inkomsten of uitgaven toe om te beginnen.</p>
+          <a class="btn-bb" href="{{ path('app_budget_create') }}">Transactie toevoegen</a>
+        </div>
+      {% else %}
+        {% include '_partials/transaction_table.html.twig' with {transactions: recent} %}
+      {% endif %}
+    </section>
+
+    <section class="bb-card">
+      <div class="bb-card-head">
+        <h2>Tips van deze week</h2>
+        {# Reloading the page picks 4 new random tips in the controller. #}
+        <a href="{{ path('home') }}" aria-label="Andere tips laden"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Andere</a>
+      </div>
+      <ul class="bb-tip-list">
+        {% for tip in tips %}
+          <li><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% else %}
+  {# ---------- Landing page for visitors ---------- #}
+  <section class="bb-hero">
+    <div>
+      <p class="bb-eyebrow">Persoonlijk budgetteren</p>
+      <h1>Plannen met Budget Buddy is plannen voor je toekomst.</h1>
+      <p class="bb-hero-lead">Houd je inkomsten en uitgaven bij, zie direct waar je geld naartoe gaat en bouw stap voor stap aan je spaardoelen.</p>
+      <div class="bb-hero-actions">
+        <a class="btn-bb btn-bb-lg" href="{{ path('app_register') }}">Gratis account aanmaken</a>
+        <a class="btn-bb-ghost btn-bb-lg" href="{{ path('app_login') }}">Inloggen</a>
+      </div>
+      <ul class="bb-hero-points">
+        <li><i class="bi bi-check2" aria-hidden="true"></i> Gratis te gebruiken</li>
+        <li><i class="bi bi-check2" aria-hidden="true"></i> Je gegevens blijven van jou</li>
+      </ul>
+    </div>
+
+    {# Decorative preview of the dashboard. The numbers are made-up EXAMPLE values,
+       not real data. aria-hidden hides it from screen readers because it is only decoration.
+       The bar heights come from the list below (percent of the box height). #}
+    <div class="bb-preview" aria-hidden="true">
+      <div class="bb-preview-head">
+        <span>Saldo deze maand</span>
+        <span class="bb-badge is-income">+12%</span>
+      </div>
+      <p class="bb-preview-amount">€ 1.249,50</p>
+      <div class="bb-preview-bars">
+        {% for h in [38, 52, 44, 66, 58, 74, 88] %}
+          <span style="height: {{ h }}%"></span>
+        {% endfor %}
+      </div>
+      <div class="bb-preview-rows">
+        <div><span class="bb-tx-icon is-income"><i class="bi bi-arrow-down-left"></i></span> Salaris <strong class="bb-income">+ € 2.450,00</strong></div>
+        <div><span class="bb-tx-icon is-expense"><i class="bi bi-arrow-up-right"></i></span> Huur <strong>− € 875,00</strong></div>
+        <div><span class="bb-tx-icon is-expense"><i class="bi bi-arrow-up-right"></i></span> Boodschappen <strong>− € 312,40</strong></div>
+      </div>
+    </div>
+  </section>
+
+  {# Three short blocks that explain the main features. #}
+  <section class="bb-features" aria-label="Wat Budget Buddy doet">
+    <div class="bb-feature">
+      <span class="bb-feature-icon"><i class="bi bi-journal-plus" aria-hidden="true"></i></span>
+      <h2>Alles bijhouden</h2>
+      <p>Voeg in een paar seconden je inkomsten en uitgaven toe, waar je ook bent.</p>
+    </div>
+    <div class="bb-feature">
+      <span class="bb-feature-icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></span>
+      <h2>Direct inzicht</h2>
+      <p>Grafieken laten zien hoe je inkomsten en uitgaven zich tot elkaar verhouden.</p>
+    </div>
+    <div class="bb-feature">
+      <span class="bb-feature-icon"><i class="bi bi-piggy-bank" aria-hidden="true"></i></span>
+      <h2>Slimmer sparen</h2>
+      <p>Zie je spaarquote en krijg elke week praktische tips om meer over te houden.</p>
+    </div>
+  </section>
+
+  <section class="bb-card">
+    <div class="bb-card-head">
+      <h2>Tips van deze week</h2>
+      <a href="{{ path('home') }}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Andere tips</a>
+    </div>
+    <ul class="bb-tip-list bb-tip-list-2col">
+      {% for tip in tips %}
+        <li><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

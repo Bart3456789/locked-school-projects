@@ -1,0 +1,39 @@
+{#
+  Table of transactions: description with an arrow icon, a type label and the amount.
+  Used on the dashboard (5 newest) and on the Transacties page (all).
+  Expects: transactions = a list of Transaction objects.
+
+  "transaction.income" calls Transaction::isIncome(); it decides the colours (green/red),
+  the arrow direction, the label text and the + or − sign in front of the amount.
+#}
+<div class="table-responsive">
+  <table class="bb-table">
+    <thead>
+      <tr>
+        <th scope="col">Omschrijving</th>
+        <th scope="col">Soort</th>
+        <th scope="col" class="text-end">Bedrag</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for transaction in transactions %}
+        <tr>
+          <td>
+            <span class="bb-tx">
+              <span class="bb-tx-icon {{ transaction.income ? 'is-income' : 'is-expense' }}" aria-hidden="true">
+                <i class="bi {{ transaction.income ? 'bi-arrow-down-left' : 'bi-arrow-up-right' }}"></i>
+              </span>
+              {{ transaction.description }}
+            </span>
+          </td>
+          <td>
+            <span class="bb-badge {{ transaction.income ? 'is-income' : 'is-expense' }}">{{ transaction.income ? 'Inkomsten' : 'Uitgaven' }}</span>
+          </td>
+          <td class="text-end bb-num {{ transaction.income ? 'bb-income' : '' }}">
+            {{ transaction.income ? '+' : '−' }} € {{ transaction.amt|number_format(2, ',', '.') }}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

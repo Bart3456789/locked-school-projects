@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{# Test page for /budget/{id} (BudgetController::show()): shows one person's name and email.
+   Variable: user = a Person, or null when no person has that id. #}
+
+{% block title %}Gebruiker{% endblock %}
+
+{% block body %}
+    <div class="bb-card">
+        {% if user %}
+            <h2>{{ user.name }}</h2>
+            <p class="bb-mute">{{ user.email }}</p>
+        {% else %}
+            <p>Gebruiker niet gevonden.</p>
+        {% endif %}
+    </div>
+{% endblock %}

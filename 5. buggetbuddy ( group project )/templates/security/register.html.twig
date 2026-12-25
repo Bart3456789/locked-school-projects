@@ -1,0 +1,32 @@
+{#
+  Registration page (SecurityController::register()).
+  The fields and their validation rules are defined in src/Form/RegistrationFormType.php.
+  form_row() prints the label, the field and any error message for that field.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Account aanmaken{% endblock %}
+
+{% block body %}
+{% form_theme registrationForm 'bootstrap_5_layout.html.twig' %}
+
+<div class="bb-auth">
+  <div class="bb-auth-head">
+    <h1>Account aanmaken</h1>
+    <p>Gratis, en binnen een minuut klaar.</p>
+  </div>
+
+  <div class="bb-card">
+    {{ form_start(registrationForm) }}
+      {{ form_row(registrationForm.name, {attr: {autocomplete: 'name'}}) }}
+      {{ form_row(registrationForm.email, {attr: {autocomplete: 'email', placeholder: 'naam@voorbeeld.nl'}}) }}
+      {# The password is a "repeated" field: .first is "Wachtwoord", .second is "Herhaal wachtwoord". #}
+      {{ form_row(registrationForm.plainPassword.first, {help: 'Minimaal 8 tekens.'}) }}
+      {{ form_row(registrationForm.plainPassword.second) }}
+      <button type="submit" class="btn-bb w-100 mt-2">Account aanmaken</button>
+    {{ form_end(registrationForm) }}
+  </div>
+
+  <p class="bb-auth-switch">Al een account? <a href="{{ path('app_login') }}">Log hier in</a></p>
+</div>
+{% endblock %}

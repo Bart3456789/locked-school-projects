@@ -1,0 +1,547 @@
+/*
+ * Budget Buddy – our own styling on top of Bootstrap 5.
+ *
+ * Bootstrap (loaded first in base.html.twig) provides the basics: grid, navbar,
+ * dropdown, form fields. This file is loaded after it, so its rules win when both
+ * style the same thing. All our own classes start with "bb-" (Budget Buddy) so you
+ * can easily tell them apart from Bootstrap's classes.
+ *
+ * The file is split into sections (Navigatie, Layout, Knoppen, ...), one per part of the site.
+ */
+
+/* ---------- Ontwerp-tokens ---------- */
+/* Design tokens: all colours, sizes and fonts are stored once as CSS variables here
+   and used everywhere as var(--name). To change e.g. the main blue on the whole site,
+   you only change --primary. The charts read their colours from these variables too
+   (see assets/js/pie-chart.js), so they always match the site.
+
+   The site uses a DARK theme: dark backgrounds with light text. <html> also has
+   data-bs-theme="dark" (in base.html.twig), which switches Bootstrap's own parts
+   (dropdown menu, form fields, checkbox) to their dark versions. */
+:root {
+  color-scheme: dark;      /* tells the browser to draw scrollbars and form controls dark too */
+  --ink: #e6ebf2;          /* main text: off-white, softer on the eyes than pure white */
+  --mute: #9aa8ba;         /* secondary text */
+  --faint: #6f7f94;        /* labels, icons */
+  --primary: #2563eb;      /* filled buttons (dark enough for white text on top) */
+  --primary-hover: #1d4ed8;
+  --accent: #7aa7ff;       /* blue used AS text: links, icons, eyebrows (light enough to read on dark) */
+  --primary-wash: rgba(59, 130, 246, 0.15);  /* light blue tint: active menu item, icon circles */
+  --paper: #0b1220;        /* page background (the darkest colour) */
+  --surface: #121a2b;      /* cards, menu bar, footer (a bit lighter than the page) */
+  --nav-bg: rgba(18, 26, 43, 0.85);
+  --line: #222d42;         /* borders */
+  --line-strong: #2e3b55;
+  --income: #4ade80;       /* green, light enough to read on a dark background */
+  --income-wash: rgba(74, 222, 128, 0.12);
+  --expense: #f87171;      /* red, same idea */
+  --expense-wash: rgba(248, 113, 113, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  /* On a dark background shadows are barely visible, so they are darker and the
+     cards are mostly separated by their lighter colour and border. */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- Basis ---------- */
+/* The body is a vertical flex column with at least the full screen height; together
+   with "flex: 1" on .bb-main this pushes the footer to the bottom on short pages. */
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--ink); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* tabular-nums gives every digit the same width, so amounts line up neatly in columns. */
+.bb-num, .bb-kpi-value, .bb-table td { font-variant-numeric: tabular-nums; }
+.bb-income { color: var(--income); }
+.bb-expense { color: var(--expense); }
+.bb-mute { color: var(--mute); }
+
+/* ---------- Navigatie ---------- */
+/* sticky + top: 0 keeps the menu bar at the top while scrolling;
+   the semi-transparent background with blur lets the page show through slightly. */
+.bb-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bb-nav .navbar { padding-block: 0.75rem; }
+.bb-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+}
+.bb-brand:hover { color: var(--ink); text-decoration: none; }
+.bb-brand-mark { color: var(--primary); display: inline-flex; }  /* logo square stays filled blue */
+.bb-brand-name { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+
+.bb-nav .nav-link {
+  color: var(--mute);
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.45rem 0.8rem !important;
+  border-radius: var(--radius-sm);
+}
+.bb-nav .nav-link:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); text-decoration: none; }
+.bb-nav .nav-link.active { color: var(--ink); background: var(--primary-wash); }
+.bb-nav .navbar-toggler {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.bb-nav .navbar-toggler:focus { box-shadow: none; }
+
+.bb-nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+.bb-link-quiet { color: var(--ink); font-weight: 500; font-size: 0.95rem; padding: 0.45rem 0.5rem; }
+.bb-link-quiet:hover { color: var(--accent); text-decoration: none; }
+
+/* The account button (round letter + name) that opens the dropdown menu. */
+.bb-avatar-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.bb-avatar-btn:hover, .bb-avatar-btn[aria-expanded="true"] { border-color: var(--line); background: rgba(255, 255, 255, 0.05); }
+.bb-avatar-btn .bi-chevron-down { font-size: 0.75rem; color: var(--faint); }
+.bb-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.bb-dropdown {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 0.4rem;
+  min-width: 240px;
+}
+.bb-dropdown-head { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; line-height: 1.35; }
+.bb-dropdown-head span { color: var(--mute); font-size: 0.875rem; }
+.bb-dropdown .dropdown-item { border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; display: flex; gap: 0.6rem; align-items: center; color: var(--ink); }
+.bb-dropdown .dropdown-item:hover { background: rgba(255, 255, 255, 0.05); color: var(--ink); text-decoration: none; }
+.bb-dropdown .dropdown-item:active { background: var(--primary-wash); color: var(--ink); }
+.bb-dropdown .dropdown-divider { border-color: var(--line); }
+
+/* ---------- Layout ---------- */
+/* One shared width for the header, the page content and the footer, so their left
+   and right edges line up. */
+.bb-container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+.bb-main { flex: 1; padding-block: 2.5rem 4rem; }
+.bb-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.75rem;
+}
+.bb-page-head h1 { font-size: clamp(1.6rem, 3vw, 2rem); margin: 0 0 0.35rem; }
+.bb-page-head p { color: var(--mute); margin: 0; max-width: 60ch; }
+.bb-page-head .bb-eyebrow { margin-bottom: 0.4rem; }
+.bb-page-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.bb-eyebrow {
+  color: var(--accent) !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A card: the white box with a border and soft shadow used for most content blocks. */
+.bb-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  min-width: 0;
+}
+.bb-card h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+.bb-card-muted { background: var(--paper); box-shadow: none; }
+.bb-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.bb-card-head h2 { margin: 0; }
+.bb-card-head a { font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+
+.bb-alert {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  background: var(--income-wash);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #bbf7d0;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+.bb-alert-error { background: var(--expense-wash); border-color: rgba(248, 113, 113, 0.3); color: #fecaca; }
+
+/* "Empty state": the centred icon + message + button shown when there is no data yet. */
+.bb-empty { text-align: center; padding: 2rem 1rem; }
+.bb-empty > .bi { font-size: 2rem; color: var(--faint); display: block; margin-bottom: 0.5rem; }
+.bb-empty p { color: var(--mute); max-width: 42ch; margin: 0 auto 1.25rem; }
+
+/* ---------- Knoppen ---------- */
+/* .btn-bb = filled blue main button, .btn-bb-ghost = white button with a border.
+   Add .btn-bb-sm or .btn-bb-lg for a smaller or bigger version. */
+.btn-bb, .btn-bb-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1.15rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn-bb { background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.btn-bb:hover { background: var(--primary-hover); color: #fff; text-decoration: none; }
+.btn-bb-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn-bb-ghost:hover { background: rgba(255, 255, 255, 0.05); color: var(--ink); text-decoration: none; }
+.btn-bb-sm { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+.btn-bb-lg { padding: 0.85rem 1.4rem; font-size: 1rem; }
+
+/* ---------- Formulieren ---------- */
+.form-label, legend.form-label { font-weight: 500; font-size: 0.9rem; color: var(--ink); margin-bottom: 0.4rem; }
+.form-control, .form-select {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  background: var(--paper);   /* darker than the card, so the field looks "sunken" */
+  color: var(--ink);
+}
+.form-control::placeholder { color: var(--faint); }
+.form-control:focus, .form-select:focus {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.input-group-text {
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--mute);
+  border-radius: var(--radius-sm);
+}
+.form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+.form-text { color: var(--mute); font-size: 0.85rem; }
+
+/* Inkomsten / Uitgaven schakelaar (toggle on the add-transaction form).
+   The real radio buttons have Bootstrap's class "btn-check", which hides them.
+   Each one is followed by a <label class="bb-segment-btn">; the rule
+   ".btn-check:checked + .bb-segment-btn" styles the label right after the selected
+   radio button as the active (white) button. Clicking a label selects its radio. */
+.bb-segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem;
+}
+.bb-segment-btn {
+  text-align: center;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--mute);
+  cursor: pointer;
+  margin: 0;
+  transition: background-color 0.15s, color 0.15s;
+}
+.bb-segment-btn:hover { color: var(--ink); }
+.btn-check:checked + .bb-segment-btn { background: var(--line-strong); color: var(--ink); box-shadow: var(--shadow); }
+.btn-check:focus-visible + .bb-segment-btn { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.bb-form-split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+.bb-preview-tx {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  margin: 1rem 0 1.25rem;
+}
+.bb-preview-tx-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.bb-preview-tx-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-preview-tx-text span { color: var(--mute); font-size: 0.85rem; }
+.bb-meta { margin: 0; font-size: 0.9rem; }
+.bb-meta dt { color: var(--mute); font-weight: 500; }
+.bb-meta dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---------- Kerncijfers ---------- */
+/* The four stat cards (templates/_partials/kpis.html.twig): a grid of 4 columns
+   on desktop, 2 on tablets/phones (see the Responsief section at the bottom). */
+.bb-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.bb-kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bb-kpi-label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.875rem; font-weight: 500; color: var(--mute); }
+.bb-kpi-label .bi { font-size: 1rem; color: var(--faint); }
+.bb-kpi-label .bi.bb-income { color: var(--income); }
+.bb-kpi-label .bi.bb-expense { color: var(--expense); }
+.bb-kpi-value { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin: 0.35rem 0 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-kpi-sub { font-size: 0.8rem; color: var(--faint); }
+
+/* ---------- Transacties ---------- */
+/* The transaction table (templates/_partials/transaction_table.html.twig),
+   the round arrow icons (.bb-tx-icon) and the coloured labels (.bb-badge).
+   is-income / is-expense pick green or red. */
+.bb-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.bb-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 0 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.bb-table td { padding: 0.8rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.bb-table tr:last-child td { border-bottom: 0; }
+.bb-table tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+.bb-table th:first-child, .bb-table td:first-child { padding-left: 0; }
+.bb-table th:last-child, .bb-table td:last-child { padding-right: 0; white-space: nowrap; font-weight: 500; }
+.bb-table-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line-strong);
+  margin-top: 0.25rem;
+  padding-top: 0.9rem;
+  font-weight: 600;
+}
+.bb-tx { display: flex; align-items: center; gap: 0.75rem; }
+.bb-tx-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.9rem;
+}
+.bb-tx-icon.is-income { background: var(--income-wash); color: var(--income); }
+.bb-tx-icon.is-expense { background: var(--expense-wash); color: var(--expense); }
+.bb-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.bb-badge.is-income { background: var(--income-wash); color: var(--income); }
+.bb-badge.is-expense { background: var(--expense-wash); color: var(--expense); }
+
+/* ---------- Dashboard ---------- */
+.bb-dash-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 1.5rem; align-items: start; }
+.bb-tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.bb-tip-list li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 0.95rem;
+  font-size: 0.95rem;
+}
+.bb-tip-list .bi { color: var(--accent); margin-top: 0.1rem; }
+.bb-tip-list-2col { grid-template-columns: 1fr 1fr; }
+
+/* ---------- Home (bezoekers) ---------- */
+/* Landing page for visitors: the hero (big title + buttons) with the decorative
+   dashboard preview (.bb-preview) next to it, and the three feature blocks. */
+.bb-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  padding: 2rem 0 4rem;
+}
+.bb-hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 1.1rem; }
+.bb-hero .bb-eyebrow { margin-bottom: 0.9rem; }
+.bb-hero-lead { font-size: 1.15rem; color: var(--mute); max-width: 46ch; margin-bottom: 1.75rem; }
+.bb-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.bb-hero-points { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 0; margin: 1.5rem 0 0; color: var(--mute); font-size: 0.9rem; }
+.bb-hero-points .bi { color: var(--income); margin-right: 0.25rem; }
+
+.bb-preview {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 1.5rem;
+  user-select: none;
+}
+.bb-preview-head { display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: 0.9rem; }
+.bb-preview-amount { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; margin: 0.25rem 0 1.25rem; font-variant-numeric: tabular-nums; }
+.bb-preview-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 110px; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); margin-bottom: 0.75rem; }
+.bb-preview-bars span { flex: 1; background: var(--primary-wash); border-radius: 4px 4px 2px 2px; }
+.bb-preview-bars span:last-child { background: var(--primary); }
+.bb-preview-rows > div { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0; font-size: 0.95rem; }
+.bb-preview-rows > div + div { border-top: 1px solid var(--line); }
+.bb-preview-rows strong { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.bb-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+.bb-feature h2 { font-size: 1.05rem; margin: 0.9rem 0 0.35rem; }
+.bb-feature p { color: var(--mute); margin: 0; font-size: 0.95rem; }
+.bb-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: var(--primary-wash);
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+/* ---------- Inzichten ---------- */
+.bb-charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.5rem; }
+/* Chart.js fills this box. position: relative + a fixed height are what Chart.js needs
+   to size the chart correctly; min-width: 0 stops a grid column from growing wider
+   than the card, which used to push the bar chart past the card's right edge. */
+.bb-chart-box { position: relative; height: 320px; min-width: 0; }
+
+/* ---------- Inloggen / registreren ---------- */
+.bb-auth { max-width: 420px; margin: 1.5rem auto 0; }
+.bb-auth-head { text-align: center; margin-bottom: 1.5rem; }
+.bb-auth-head h1 { font-size: 1.75rem; margin: 0 0 0.35rem; }
+.bb-auth-head p { color: var(--mute); margin: 0; }
+.bb-auth .bb-card { padding: 1.75rem; }
+.bb-auth-switch { text-align: center; color: var(--mute); font-size: 0.95rem; margin-top: 1.25rem; }
+
+/* ---------- Contact ---------- */
+.bb-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.bb-contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+.bb-contact-list li { display: flex; gap: 0.9rem; align-items: flex-start; }
+.bb-contact-list li > span:last-child { display: flex; flex-direction: column; line-height: 1.45; overflow-wrap: anywhere; }
+.bb-contact-label { font-size: 0.8rem; font-weight: 500; color: var(--mute); }
+.bb-map-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: none;
+  cursor: zoom-in;
+}
+.bb-map-btn img { display: block; width: 100%; height: auto; }
+.bb-hint { color: var(--mute); font-size: 0.875rem; margin: 0.75rem 0 0; }
+/* The pop-up with the big map. ::backdrop is the dark, blurred layer behind it. */
+.bb-lightbox { border: 0; padding: 0; background: transparent; max-width: 92vw; max-height: 92vh; }
+.bb-lightbox::backdrop { background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); }
+.bb-lightbox img { display: block; max-width: 92vw; max-height: 88vh; border-radius: var(--radius); cursor: zoom-out; }
+
+/* ---------- Footer ---------- */
+.bb-footer { border-top: 1px solid var(--line); background: var(--surface); }
+.bb-footer-inner {
+  display: grid;
+  grid-template-columns: 1.5fr auto;
+  gap: 1rem 2rem;
+  align-items: start;
+  padding-block: 2rem;
+}
+.bb-footer-brand p { color: var(--mute); font-size: 0.9rem; margin: 0.25rem 0 0; }
+.bb-footer-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.9rem; }
+.bb-footer-links a { color: var(--mute); }
+.bb-footer-links a:hover { color: var(--ink); }
+.bb-footer-copy { grid-column: 1 / -1; color: var(--faint); font-size: 0.85rem; margin: 0.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+
+/* ---------- Responsief ---------- */
+/* Rules that only apply on smaller screens.
+   Up to 991px (tablets): the menu becomes a hamburger menu, stat cards go to 2 columns,
+   the dashboard and the home hero go to 1 column.
+   Up to 767px (phones): everything goes to 1 column, a bit less padding, smaller numbers,
+   and the "Soort" table column is hidden (the icon and colour already show the type). */
+@media (max-width: 991.98px) {
+  .bb-nav .navbar-collapse { padding-bottom: 0.75rem; }
+  .bb-nav-actions { padding-top: 0.75rem; margin-top: 0.5rem; border-top: 1px solid var(--line); justify-content: space-between; }
+  .bb-kpis { grid-template-columns: repeat(2, 1fr); }
+  .bb-dash-grid, .bb-hero { grid-template-columns: 1fr; }
+  .bb-hero { gap: 2.5rem; padding-top: 0.5rem; }
+}
+@media (max-width: 767.98px) {
+  .bb-container { padding-inline: 1rem; }
+  .bb-main { padding-block: 1.5rem 3rem; }
+  .bb-charts, .bb-contact, .bb-form-split, .bb-features, .bb-tip-list-2col { grid-template-columns: 1fr; }
+  .bb-page-actions, .bb-page-actions > * { width: 100%; }
+  .bb-card { padding: 1.15rem; }
+  .bb-kpi { padding: 0.9rem 1rem; }
+  .bb-kpi-value { font-size: 1.25rem; }
+  .bb-footer-inner { grid-template-columns: 1fr; }
+  .bb-table th:nth-child(2), .bb-table td:nth-child(2) { display: none; } /* type is already shown by the icon and colour */
+}
+/* Users who turned on "reduce motion" in their system settings get no animations. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,69 @@
+{#
+  "Inzichten" page (PageController::moneyFacts()) with the pie chart and bar chart.
+  Variable: totals = {income, expense}, or null for visitors who are not logged in.
+  There are three situations: not logged in, logged in without data, and logged in with data.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Inzichten{% endblock %}
+
+{% block body %}
+<div class="bb-page-head">
+  <div>
+    <p class="bb-eyebrow">Inzichten</p>
+    <h1>Inkomsten en uitgaven</h1>
+    <p>Zo verhouden je inkomsten en uitgaven zich tot elkaar.</p>
+  </div>
+</div>
+
+{% if totals is null %}
+  <div class="bb-card">
+    <div class="bb-empty">
+      <i class="bi bi-lock" aria-hidden="true"></i>
+      <p>Log in om de grafieken van je eigen inkomsten en uitgaven te zien.</p>
+      <a class="btn-bb" href="{{ path('app_login') }}">Inloggen</a>
+    </div>
+  </div>
+{% elseif totals.income == 0 and totals.expense == 0 %}
+  <div class="bb-card">
+    <div class="bb-empty">
+      <i class="bi bi-bar-chart" aria-hidden="true"></i>
+      <p>Je hebt nog geen inkomsten of uitgaven toegevoegd.</p>
+      <a class="btn-bb" href="{{ path('app_budget_create') }}">Transactie toevoegen</a>
+    </div>
+  </div>
+{% else %}
+  {% include '_partials/kpis.html.twig' with {totals: totals} %}
+
+  {# The numbers for the charts as JSON text, e.g. [2573,1573.59]. They are put in the
+     data-values attribute of each <canvas>; the chart scripts in assets/js/ read them there.
+     The aria-label describes the chart in words for screen readers. #}
+  {% set chartValues = [totals.income, totals.expense]|json_encode %}
+  <div class="bb-charts">
+    <section class="bb-card">
+      <div class="bb-card-head"><h2>Verdeling</h2></div>
+      <div class="bb-chart-box">
+        <canvas id="pie-chart" data-values="{{ chartValues }}" aria-label="Taartdiagram: inkomsten € {{ totals.income|number_format(2, ',', '.') }}, uitgaven € {{ totals.expense|number_format(2, ',', '.') }}" role="img"></canvas>
+      </div>
+    </section>
+    <section class="bb-card">
+      <div class="bb-card-head"><h2>Vergelijking</h2></div>
+      <div class="bb-chart-box">
+        <canvas id="bar-chart" data-values="{{ chartValues }}" aria-label="Staafdiagram: inkomsten € {{ totals.income|number_format(2, ',', '.') }}, uitgaven € {{ totals.expense|number_format(2, ',', '.') }}" role="img"></canvas>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {# Only load the chart scripts when the user is logged in. Chart.js must load first
+       (pinned to version 4.4.1 so an update can't break the charts), then our own scripts.
+       asset('js/...') gives the versioned URL from AssetMapper (files are in assets/js/). #}
+    {% if totals is not null %}
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+      <script src="{{ asset('js/pie-chart.js') }}"></script>
+      <script src="{{ asset('js/bar-chart.js') }}"></script>
+    {% endif %}
+{% endblock %}

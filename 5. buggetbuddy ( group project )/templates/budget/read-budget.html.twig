@@ -1,0 +1,47 @@
+{#
+  "Transacties" page (BudgetController::read()): all transactions of the logged-in user.
+  Variables: transactions (newest first), totals (income/expense) and total (the balance).
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Transacties{% endblock %}
+
+{% block body %}
+<div class="bb-page-head">
+  <div>
+    <p class="bb-eyebrow">Overzicht</p>
+    <h1>Transacties</h1>
+    <p>Al je inkomsten en uitgaven, de nieuwste bovenaan.</p>
+  </div>
+  <div class="bb-page-actions">
+    <a class="btn-bb" href="{{ path('app_budget_create') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Transactie toevoegen</a>
+  </div>
+</div>
+
+{# No transactions yet: show a message and a button instead of empty cards and an empty table. #}
+{% if transactions is empty %}
+  <div class="bb-card">
+    <div class="bb-empty">
+      <i class="bi bi-receipt" aria-hidden="true"></i>
+      <p>Je hebt nog geen transacties toegevoegd.</p>
+      <a class="btn-bb" href="{{ path('app_budget_create') }}">Eerste transactie toevoegen</a>
+    </div>
+  </div>
+{% else %}
+  {% include '_partials/kpis.html.twig' with {totals: totals} %}
+
+  {# The table itself lives in a partial so the dashboard can reuse it. #}
+  <section class="bb-card">
+    <div class="bb-card-head">
+      <h2>Alle transacties</h2>
+      <span class="bb-mute">{{ transactions|length }} {{ transactions|length == 1 ? 'transactie' : 'transacties' }}</span>
+    </div>
+    {% include '_partials/transaction_table.html.twig' with {transactions: transactions} %}
+    {# Balance line under the table; it turns red when it is negative. #}
+    <div class="bb-table-total">
+      <span>Saldo</span>
+      <strong class="bb-num{{ total < 0 ? ' bb-expense' : '' }}">€ {{ total|number_format(2, ',', '.') }}</strong>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
